@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>花生米的成長紀錄 🐹</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-amber-50 text-stone-800 min-h-screen font-sans">
+  <div class="max-w-2xl mx-auto px-4 py-10">
+    <!-- 頂部標題與狀態卡 -->
+    <header class="bg-white rounded-3xl shadow-sm p-6 mb-6 border border-amber-100 text-center">
+      <div class="text-5xl mb-3">🐹</div>
+      <h1 class="text-3xl font-bold text-amber-900" id="hamster-name">花生米的成長紀錄</h1>
+      <p class="text-stone-500 mt-1" id="hamster-species">載入中...</p>
+
+      <div class="grid grid-cols-2 gap-4 mt-6">
+        <div class="bg-amber-50 rounded-2xl p-4">
+          <div class="text-sm text-amber-700">已經陪我</div>
+          <div class="text-2xl font-bold text-amber-900 mt-1"><span id="days-count">--</span> 天</div>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-4">
+          <div class="text-sm text-amber-700">換算人類年齡約</div>
+          <div class="text-2xl font-bold text-amber-900 mt-1"><span id="human-age">--</span> 歲</div>
+        </div>
+      </div>
+
+      <!-- 每日自動更新區 -->
+      <div class="mt-5 bg-orange-50 rounded-2xl p-4 text-left border border-orange-100">
+        <div class="text-xs font-semibold text-orange-600 uppercase tracking-wide">✨ 今日自動更新狀態</div>
+        <p class="mt-1 text-stone-700 font-medium" id="today-status">載入中...</p>
+        <p class="mt-2 text-sm text-stone-600">🌻 <strong>今日推薦零食：</strong><span id="today-snack">--</span></p>
+        <p class="mt-2 text-xs text-stone-400">最後自動更新：<span id="last-updated">--</span></p>
+      </div>
+    </header>
+
+    <!-- 成長時間軸 -->
+    <section>
+      <h2 class="text-xl font-bold text-amber-900 mb-4 px-1">📖 成長里程碑</h2>
+      <div id="timeline" class="space-y-4"></div>
+    </section>
+
+    <footer class="text-center text-xs text-stone-400 mt-10">
+      由 GitHub Pages 託管 · GitHub Actions 每日自動更新
+    </footer>
+  </div>
+
+  <script>
+    async function loadData() {
+      const res = await fetch('./data.json?t=' + Date.now());
+      const data = await res.json();
+
+      document.getElementById('hamster-name').textContent = `${data.name}的成長紀錄`;
+      document.getElementById('hamster-species').textContent = data.species;
+      document.getElementById('today-status').textContent = data.today_status;
+      document.getElementById('today-snack').textContent = data.today_snack;
+      document.getElementById('last-updated').textContent = data.last_updated;
+
+      // 計算天數與換算年齡（粗略以倉鼠 1 年 ≈ 人類 30 歲換算）
+      const birth = new Date(data.birthday);
+      const today = new Date();
+      const diffDays = Math.max(0, Math.floor((today - birth) / (1000 * 60 * 60 * 24)));
+      const humanAge = ((diffDays / 365) * 30).toFixed(1);
+      document.getElementById('days-count').textContent = diffDays;
+      document.getElementById('human-age').textContent = humanAge;
+
+      // 渲染時間軸（最新的排在最上面）
+      const timeline = document.getElementById('timeline');
+      timeline.innerHTML = '';
+      [...data.milestones].reverse().forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-5 shadow-sm border border-amber-100';
+        card.innerHTML = `
+          <div class="text-xs font-semibold text-amber-600">${item.date}</div>
+          <h3 class="text-lg font-bold text-stone-800 mt-1">${item.title}</h3>
+          <p class="text-stone-600 mt-2 text-sm leading-relaxed">${item.content}</p>
+        `;
+        timeline.appendChild(card);
+      });
+    }
+    loadData();
+  </script>
+</body>
+</html>
